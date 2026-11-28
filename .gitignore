@@ -1,0 +1,38 @@
+# Gradle / Android
+.gradle/
+build/
+**/build/
+local.properties
+*.iml
+.idea/
+.DS_Store
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Secrets & signing
+secrets/secrets.txt
+app/release.keystore
+*.jks
+*.keystore
+app/src/main/res/raw/secrets.dat
+
+# Env
+.env
+backend-api/.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Node
+node_modules/
+
+# APK outputs
+*.apk
+*.ap_
+*.aab
+
+# Logs
+*.log

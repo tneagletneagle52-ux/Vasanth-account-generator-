@@ -1,0 +1,8 @@
+she/they
+he/they
+they/them
+she/her
+he/him
+any/all
+it/its
+ask

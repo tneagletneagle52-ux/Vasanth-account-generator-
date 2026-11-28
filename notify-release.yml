@@ -1,0 +1,45 @@
+# When a release is published on discord-evs-generator-releases,
+# ping the public ntfy topic so phones subscribed (or the EVS app
+# optional ntfy poller) can surface an update alert fast.
+#
+# Repo secrets (optional):
+#   NTFY_TOPIC  - defaults to evs-generator-updates
+#   NTFY_URL    - defaults to https://ntfy.sh
+#
+# This does NOT replace WorkManager in the app — it is the "GitHub pings"
+# side. Users still need the app installed once so WorkManager is scheduled,
+# OR they subscribe to the ntfy topic in any ntfy client.
+
+name: Notify EVS update
+
+on:
+  release:
+    types: [published, edited]
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Post to ntfy
+        env:
+          TOPIC: ${{ secrets.NTFY_TOPIC }}
+          NTFY: ${{ secrets.NTFY_URL }}
+          TAG: ${{ github.event.release.tag_name }}
+          NAME: ${{ github.event.release.name }}
+          BODY: ${{ github.event.release.body }}
+          URL: ${{ github.event.release.html_url }}
+        run: |
+          TOPIC="${TOPIC:-evs-generator-updates}"
+          NTFY="${NTFY:-https://ntfy.sh}"
+          TITLE="Vasanth ${TAG} available"
+          # truncate body
+          MSG=$(printf '%s' "$BODY" | head -c 400)
+          curl -fsS -X POST "$NTFY/$TOPIC" \
+            -H "Title: $TITLE" \
+            -H "Priority: high" \
+            -H "Tags: package,arrow_up" \
+            -H "Click: $URL" \
+            -d "New EVS build ${TAG}. Open the app → Settings → Check for updates, or download from GitHub Releases.
+
+${MSG}"
+          echo "notified $NTFY/$TOPIC for $TAG"
